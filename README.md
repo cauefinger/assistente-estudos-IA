@@ -1,45 +1,82 @@
-# inteligencia-artificial-inicio
-Repositório destinado aos estudos iniciais de Inteligência Artificial, com foco nos conceitos fundamentais, ferramentas e bibliotecas do ecossistema Python.
+# Assistente de Estudos com IA
 
-Versão do LLM utilizada no projeto: Groq 1.7.0
-Framework utilizado no projeto: LangChain 1.4.7
-Integração entre Groq e LangChain: LangChain-Groq 1.1.3
+Assistente de terminal que tira dúvidas de programação e inteligência artificial, gera quizzes, corrige as respostas e mostra no que preciso melhorar.
 
-## 📚 Projeto 1: Assistente de Estudos com IA
+É o meu primeiro projeto prático de IA. A ideia é, em vez de só *usar* uma IA, **entender como uma aplicação de IA funciona por dentro**, construindo cada peça passo a passo.
 
-Meu primeiro projeto prático de IA: um assistente de estudos que roda no terminal, conversa em linguagem natural e me ajuda a aprender melhor o meu próprio material.
+## Funcionalidades
 
-A ideia é simples: em vez de só *usar* uma IA, quero **entender como uma aplicação de IA funciona por dentro**, construindo cada peça passo a passo.
+- 💬 Conversa em português com um professor paciente
+- 🧠 Memória: o histórico da conversa é salvo e retomado na próxima execução
+- ❓ Quiz com 5 perguntas sobre o tema escolhido, gerado e corrigido pela IA, com explicação a cada resposta
+- 📈 Registro dos erros do quiz e avaliação dos pontos a melhorar
+- 🛡️ Mensagem de aviso quando a chamada à IA falha na conversa ou na avaliação dos erros
 
-### O que ele vai fazer
-- 💬 Conversar como um professor paciente, explicando com analogias
-- 🧠 Lembrar do que foi dito durante a conversa
-- 📈 Registrar meus erros e mostrar no que preciso melhorar
+## Tecnologias
 
-### Conceitos que estou aprendendo
-| Etapa | Conceito |
+- **Python 3.13**
+- **LangChain** com **LangChain-Groq 1.1.3**: integração com o modelo
+- **Groq**: serviço que executa o modelo `openai/gpt-oss-120b`
+- **Pydantic**: saída estruturada das perguntas e correções
+- **JSON**: armazenamento do histórico e dos erros
+
+## Como rodar
+
+Pré-requisitos: Python 3.13 e uma chave de API da [Groq](https://console.groq.com/keys). Os comandos abaixo são para PowerShell.
+
+1. Clone o repositório e entre na pasta:
+
+   ```powershell
+   git clone https://github.com/cauefinger/assistente-estudos-IA.git
+   cd assistente-estudos-IA
+   ```
+
+2. Crie o ambiente virtual e instale as dependências:
+
+   ```powershell
+   python -m venv .venv
+   .venv\Scripts\Activate.ps1
+   pip install langchain-groq==1.1.3 python-dotenv
+   ```
+
+3. Crie um arquivo `.env` na raiz do projeto com a sua chave (ele nunca deve ser commitado):
+
+   ```
+   GROQ_API_KEY=sua_chave_aqui
+   ```
+
+4. Inicie o assistente:
+
+   ```powershell
+   python main.py
+   ```
+
+## Comandos
+
+| Comando | O que faz |
 |---|---|
-| Professor paciente | Chamada de LLM, prompts de sistema e personas |
-| Memória | Como manter o contexto de uma conversa |
-| Registro de erros | Persistência simples em arquivo JSON |
+| qualquer texto | Conversa com o professor |
+| `/quiz tema` | Inicia um quiz, por exemplo `/quiz redes neurais` |
+| `/erros` | Avalia os erros registrados nos quizzes |
+| `sair` | Encerra o programa |
 
-### Próximos passos
-Ideias para evoluir depois que a base estiver pronta:
-- 📄 Ler e resumir arquivos de estudo
-- ❓ Gerar quizzes com saída estruturada
-- 🛠️ Tool calling, para o assistente decidir sozinho quando usar cada ferramenta
+O histórico e os erros ficam na pasta `data/`, criada automaticamente. Para começar uma conversa do zero, apague `data/historico.json`.
 
-### Visão de futuro 🔭
-Por enquanto o projeto fica no terminal, com JSON. Se tudo correr bem, ele pode crescer em camadas:
-1. **FastAPI**: transformar o assistente em rotas (`POST /chat`, `GET /erros`), testando no Insomnia
-2. **PostgreSQL no Docker**: trocar o JSON por um banco de verdade
+## Estrutura
 
-Nada disso é para agora. Primeiro, a base de IA.
+```
+main.py                     ponto de entrada
+service/professor.py        conversa e comandos
+service/quiz.py             geração e correção do quiz
+service/historico.py        memória da conversa
+service/historico_erros.py  registro dos erros
+service/llm.py              configuração do modelo
+models/                     formatos das perguntas e correções (Pydantic)
+```
 
-### Tecnologias
-- **Python**
-- **Groq**: LLM
-- **LangChain**: framework para orquestrar prompts e memória
+## Próximos passos
 
-### Status
-🚧 Em construção. O projeto está sendo desenvolvido etapa por etapa, e o histórico de commits mostra a evolução.
+- [ ] Ler e resumir arquivos de estudo
+- [ ] Tool calling, para o assistente decidir sozinho quando usar cada ferramenta
+- [ ] Transformar o assistente em uma API com FastAPI (`POST /chat`, `GET /erros`)
+- [ ] Trocar o JSON por PostgreSQL no Docker
