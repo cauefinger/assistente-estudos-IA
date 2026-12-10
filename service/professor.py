@@ -13,41 +13,6 @@ SYSTEM = (
 MAX_MENSAGENS = 20
 
 
-def avaliar_erros():
-    erros = carregar_erros()
-
-    if not erros:
-        print("Você não tem erros registrados ainda. Faça um /quiz para testar seus conhecimentos!")
-        return
-
-    try:
-        resposta = llm.invoke(
-            f"Estes são os erros registrados do aluno nos quizzes: {erros}\n"
-            "Monte uma avaliação com base nesses erros e explique onde ele precisa melhorar."
-        )
-    except Exception as erro:
-        print(f"Não consegui falar com o professor agora ({type(erro).__name__}). Tente novamente mais tarde.")
-        return
-
-    print("Professor:", resposta.content)
-
-
-def responder(historico, entrada):
-    mensagens = [("system", SYSTEM)] + historico[-MAX_MENSAGENS:] + [("human", entrada)]
-
-    try:
-        resposta = llm.invoke(mensagens)
-    except Exception as erro:
-        print(f"Não consegui falar com o professor agora ({type(erro).__name__}). Tente novamente mais tarde.")
-        return
-
-    historico.append(("human", entrada))
-    historico.append(("ai", resposta.content))
-    salvar_historico(historico)
-
-    print("Professor:", resposta.content)
-
-
 def conversar():
     print(
         "Iniciando a conversa com seu professor de Inteligência Artificial!\n"
@@ -85,3 +50,38 @@ def conversar():
         responder(historico, entrada)
 
     print("Até a próxima!")
+
+
+def responder(historico, entrada):
+    mensagens = [("system", SYSTEM)] + historico[-MAX_MENSAGENS:] + [("human", entrada)]
+
+    try:
+        resposta = llm.invoke(mensagens)
+    except Exception as erro:
+        print(f"Não consegui falar com o professor agora ({type(erro).__name__}). Tente novamente mais tarde.")
+        return
+
+    historico.append(("human", entrada))
+    historico.append(("ai", resposta.content))
+    salvar_historico(historico)
+
+    print("Professor:", resposta.content)
+
+
+def avaliar_erros():
+    erros = carregar_erros()
+
+    if not erros:
+        print("Você não tem erros registrados ainda. Faça um /quiz para testar seus conhecimentos!")
+        return
+
+    try:
+        resposta = llm.invoke(
+            f"Estes são os erros registrados do aluno nos quizzes: {erros}\n"
+            "Monte uma avaliação com base nesses erros e explique onde ele precisa melhorar."
+        )
+    except Exception as erro:
+        print(f"Não consegui falar com o professor agora ({type(erro).__name__}). Tente novamente mais tarde.")
+        return
+
+    print("Professor:", resposta.content)
