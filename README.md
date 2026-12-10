@@ -10,11 +10,11 @@ Assistente de terminal que tira dúvidas de programação e inteligência artifi
 - 🧠 Memória: o histórico da conversa é salvo e retomado na próxima execução
 - ❓ Quiz com 5 perguntas sobre o tema escolhido, gerado e corrigido pela IA, com explicação a cada resposta
 - 📈 Registro dos erros do quiz e avaliação dos pontos a melhorar
-- 🛡️ Mensagem de aviso quando a chamada à IA falha na conversa ou na avaliação dos erros
+- 🛡️ Mensagem de aviso quando a chamada à IA falha, sem derrubar o programa
 
 ## Tecnologias
 
-- **Python 3.13**
+- **Python 3.10+**
 - **LangChain** com **LangChain-Groq 1.1.3**: integração com o modelo
 - **Groq**: serviço que executa o modelo `openai/gpt-oss-120b`
 - **Pydantic**: saída estruturada das perguntas e correções
@@ -22,32 +22,33 @@ Assistente de terminal que tira dúvidas de programação e inteligência artifi
 
 ## Como rodar
 
-Pré-requisitos: Python 3.13 e uma chave de API da [Groq](https://console.groq.com/keys). Os comandos abaixo são para PowerShell.
+Pré-requisitos: Python 3.10 ou mais novo e uma chave de API gratuita da [Groq](https://console.groq.com/keys).
 
 1. Clone o repositório e entre na pasta:
 
-   ```powershell
-   git clone https://github.com/cauefinger/assistente-estudos-IA.git
-   cd assistente-estudos-IA
+   ```bash
+   git clone https://github.com/cauefinger/inteligencia-artificial-inicio.git
+   cd inteligencia-artificial-inicio
    ```
 
 2. Crie o ambiente virtual e instale as dependências:
 
-   ```powershell
+   ```bash
    python -m venv .venv
-   .venv\Scripts\Activate.ps1
-   pip install langchain-groq==1.1.3 python-dotenv
+   .venv\Scripts\Activate.ps1      # Windows (PowerShell)
+   source .venv/bin/activate        # Linux / macOS
+   pip install -r requirements.txt
    ```
 
-3. Crie um arquivo `.env` na raiz do projeto com a sua chave (ele nunca deve ser commitado):
+3. Copie o `.env.example` para `.env` e coloque a sua chave no lugar de `sua_chave_aqui` (o `.env` nunca é commitado):
 
-   ```
-   GROQ_API_KEY=sua_chave_aqui
+   ```bash
+   cp .env.example .env
    ```
 
 4. Inicie o assistente:
 
-   ```powershell
+   ```bash
    python main.py
    ```
 

@@ -1,71 +1,87 @@
-from dotenv import load_dotenv
 from service.historico import carregar_historico, salvar_historico
+from service.historico_erros import carregar_erros
 from service.llm import llm
 from service.quiz import iniciar_quiz
-from service.historico_erros import carregar_erros
 
-load_dotenv()   
+SYSTEM = (
+    "Você é um professor paciente de programação, especialista em Inteligência Artificial. "
+    "Explique sempre em português e tire as dúvidas do aluno. "
+    "Não cumprimente, a não ser que o aluno cumprimente primeiro."
+)
+
+# Quantas mensagens anteriores vão junto em cada pergunta, para a conversa não estourar o limite do modelo.
+MAX_MENSAGENS = 20
 
 
-SYSTEM = "Você é um professor de programação com especialidade em Inteligência Artificial paciente.  Procure explicar em português. Não diga olá nem cumprimente, faça isso apenas se o usuário cumprimentar. Você deve tirar as dúvidas"
+def avaliar_erros():
+    erros = carregar_erros()
+
+    if not erros:
+        print("Você não tem erros registrados ainda. Faça um /quiz para testar seus conhecimentos!")
+        return
+
+    try:
+        resposta = llm.invoke(
+            f"Estes são os erros registrados do aluno nos quizzes: {erros}\n"
+            "Monte uma avaliação com base nesses erros e explique onde ele precisa melhorar."
+        )
+    except Exception as erro:
+        print(f"Não consegui falar com o professor agora ({type(erro).__name__}). Tente novamente mais tarde.")
+        return
+
+    print("Professor:", resposta.content)
+
+
+def responder(historico, entrada):
+    mensagens = [("system", SYSTEM)] + historico[-MAX_MENSAGENS:] + [("human", entrada)]
+
+    try:
+        resposta = llm.invoke(mensagens)
+    except Exception as erro:
+        print(f"Não consegui falar com o professor agora ({type(erro).__name__}). Tente novamente mais tarde.")
+        return
+
+    historico.append(("human", entrada))
+    historico.append(("ai", resposta.content))
+    salvar_historico(historico)
+
+    print("Professor:", resposta.content)
+
 
 def conversar():
+    print(
+        "Iniciando a conversa com seu professor de Inteligência Artificial!\n"
+        "Comandos: '/quiz tema' para um quiz, '/erros' para ver onde melhorar e 'sair' para encerrar."
+    )
 
-    print("Iniciando a conversa com seu professor tech de inteligência artificial! Para sair do programa, basta digitar 'sair'. Para um quiz, digite '/quiz tema', e para verificar os erros e pontos para melhorar, digite um '/erros'!")
-
-    historico = carregar_historico(SYSTEM)
+    historico = carregar_historico()
 
     while True:
-
-        entrada = input("Você: ").strip()
-
-        if entrada.lower().strip() == "sair":
+        try:
+            entrada = input("Você: ").strip()
+        except (KeyboardInterrupt, EOFError):
             break
 
-        if entrada.lower().strip().startswith("/quiz"):
-            tema = entrada[5:].strip()
+        comando = entrada.lower()
 
-            if not tema:
-
-                print("Informe o tema, por exemplo: /quiz redes neurais")
-                
-            else:
-
-                iniciar_quiz(tema)
+        if not entrada:
             continue
 
-        if entrada.lower().strip() ==  ("/erros"):
+        if comando == "sair":
+            break
 
-            erros = carregar_erros()
+        if comando == "/quiz" or comando.startswith("/quiz "):
+            tema = entrada[len("/quiz"):].strip()
+            if tema:
+                iniciar_quiz(tema)
+            else:
+                print("Informe o tema, por exemplo: /quiz redes neurais")
+            continue
 
-            if not erros:
+        if comando == "/erros":
+            avaliar_erros()
+            continue
 
-                print("Você não tem erros registrados ainda. Faça um /quiz para testar seus conhecimentos na área!")
-                continue
+        responder(historico, entrada)
 
-            try:
-
-                resposta = llm.invoke(f"Você tem os seguintes erros registrados do usuário: {erros}. \n Preciso que você monte uma avaliação com base nesses erros e esclareça onde ele tem que melhorar.")
-
-            except Exception as e:
-
-                print(f"Não consegui falar com o professor agora({type(e).__name__}). Tente novamente mais tarde até que o problema seja solucionado.")
-                continue
-            
-            print(f"Professor: ", resposta.content)
-
-        try:
-            historico.append(("human", entrada))
-
-            resposta = llm.invoke(historico) # resposta com base no histórico
-
-            historico.append(("ai", resposta.content))
-            salvar_historico(historico)
-
-            print("professor:",  resposta.content)
-
-        except TimeoutError:
-            print("A IA de professor está demorando demais para responder. Tente novamente mais tarde!")
-
-        except Exception as error:
-            print(f"Erro inesperado encontrado. {error}. Tente novamente mais tarde! ")
+    print("Até a próxima!")
