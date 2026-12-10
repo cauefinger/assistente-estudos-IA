@@ -75,9 +75,3 @@ service/llm.py              configuração do modelo
 models/                     formatos das perguntas e correções (Pydantic)
 ```
 
-## Próximos passos
-
-- [ ] Ler e resumir arquivos de estudo
-- [ ] Tool calling, para o assistente decidir sozinho quando usar cada ferramenta
-- [ ] Transformar o assistente em uma API com FastAPI (`POST /chat`, `GET /erros`)
-- [ ] Trocar o JSON por PostgreSQL no Docker
